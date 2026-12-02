@@ -6,7 +6,7 @@ const notes = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    planet: z.enum(['algorithm', 'system', 'projects', 'blog-dev', 'growth']),
+    planet: z.enum(['algorithm', 'system', 'projects', 'blog-dev', 'growth', 'dfp', 'fund']),
     galaxy: z.enum(['knowledge', 'algorithm', 'projects', 'blog-dev', 'growth']).optional(),
     tags: z.array(z.string()).default([]),
     summary: z.string().default(''),

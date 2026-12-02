@@ -20,6 +20,8 @@ const PLANET_LABELS = {
   projects: '作品星球',
   'blog-dev': '工程星球',
   growth: '成长星球',
+  dfp: '调度星球',
+  fund: '基金星球',
 };
 
 const notes = (await getCollection('notes', (n) => !n.data.private))
@@ -40,9 +42,23 @@ const toCard = (n) => ({
 const groupMode =
   galaxy.id === 'knowledge' ? 'stage' : galaxy.id === 'projects' ? 'project' : 'flat';
 
+// 作品星系的专栏：博客系统 / QuillAgent / 分布式调度
+const PROJECT_COLUMNS = {
+  blog: { label: '博客系统', sub: 'Spring Boot + Vue3 全栈实践' },
+  quillagent: { label: 'QuillAgent', sub: '智能创作助手 · 文档与规范' },
+  dfp: { label: '分布式调度', sub: '分布式多线程任务调度平台 · 设计 / 日志 / 测试' },
+  fund: { label: '基金预测', sub: '本地九维基金量化研判工具 · 需求 / 设计 / 测试' },
+};
+
 const isQuillAgent = (n) => {
   const text = `${n.data.title} ${n.data.tags.join(' ')} ${n.data.summary ?? ''}`;
   return /QuillAgent|创作助手|码字|智能创作/i.test(text);
+};
+
+const projectKeyOf = (n) => {
+  if (n.data.planet === 'dfp') return 'dfp';
+  if (n.data.planet === 'fund') return 'fund';
+  return isQuillAgent(n) ? 'quillagent' : 'blog';
 };
 
 const groupMap = new Map();
@@ -51,9 +67,7 @@ for (const n of notes) {
     groupMode === 'stage'
       ? stageOf(n)
       : groupMode === 'project'
-        ? isQuillAgent(n)
-          ? 'quillagent'
-          : 'blog'
+        ? projectKeyOf(n)
         : null;
 
   if (key && !groupMap.has(key)) {
@@ -67,8 +81,8 @@ for (const n of notes) {
     } else {
       groupMap.set(key, {
         id: key,
-        label: key === 'quillagent' ? 'QuillAgent' : '博客系统',
-        sub: key === 'quillagent' ? '智能创作助手 · 文档与规范' : 'Spring Boot + Vue3 全栈实践',
+        label: PROJECT_COLUMNS[key]?.label ?? key,
+        sub: PROJECT_COLUMNS[key]?.sub ?? '',
         notes: [],
       });
     }
@@ -77,8 +91,9 @@ for (const n of notes) {
   if (key) groupMap.get(key).notes.push(toCard(n));
 }
 
+const PROJECT_ORDER = { blog: 0, quillagent: 1, dfp: 2, fund: 3 };
 const orderOf = (id) => {
-  if (groupMode === 'project') return id === 'blog' ? 0 : 1;
+  if (groupMode === 'project') return PROJECT_ORDER[id] ?? 99;
   const i = STAGES.findIndex((s) => s.id === id);
   return i === -1 ? 99 : i;
 };

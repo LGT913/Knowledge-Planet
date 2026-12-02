@@ -26,12 +26,12 @@ export const GALAXIES = [
   {
     id: 'projects',
     title: '作品星系',
-    sub: '博客 · QuillAgent',
+    sub: '博客 · QuillAgent · 调度 · 基金',
     path: '/galaxy/projects',
     x: 1180,
     y: 710,
     size: 58,
-    planets: ['projects'],
+    planets: ['projects', 'dfp', 'fund'],
   },
   {
     id: 'blog-dev',

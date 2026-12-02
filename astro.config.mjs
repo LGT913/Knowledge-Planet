@@ -25,6 +25,7 @@ export default defineConfig({
         Java: 'java',
         Plain: 'plaintext',
         private: 'plaintext',
+        gitignore: 'plaintext',
       },
       transformers: [
         {
